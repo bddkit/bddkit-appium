@@ -13,7 +13,7 @@ env:
   # The host the plugin is tested against: a released bddkit, installed from
   # its tag and never from a floating branch, so a red run means this plugin
   # broke. Raise it when a newer release is out.
-  HOST_TAG: v0.5.0
+  HOST_TAG: v0.6.1
 
 jobs:
   test:

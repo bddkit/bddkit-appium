@@ -12,7 +12,7 @@ The library is written to `target/release/`.
 
 ## Installing
 
-Tested against `bddkit` 0.5.0 (the version `ci.yml` pins for the end-to-end jobs). Either `bddkit plugin install appium` (or `bddkit plugin install` with no name, for a config with `resources.app`), or point a plugin lock file at the built library. Where bddkit looks for lock files (layers, `plugins.local.yaml`) is in bddkit's `docs/plugin-authoring.md`, section 7.
+Tested against `bddkit` 0.6.1 (the version `ci.yml` pins for the end-to-end jobs). Either `bddkit plugin install appium` (or `bddkit plugin install` with no name, for a config with `resources.app`), or point a plugin lock file at the built library. Where bddkit looks for lock files (layers, `plugins.local.yaml`) is in bddkit's `docs/plugin-authoring.md`, section 7.
 
 ```yaml
 # .bddkit/plugins.yaml
