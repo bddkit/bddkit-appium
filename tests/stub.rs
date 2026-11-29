@@ -278,6 +278,27 @@ fn list_steps_is_the_ten_step_vocabulary_in_the_app_group() {
     );
 }
 
+#[test]
+fn only_the_listed_assertions_are_negative() {
+    let steps = take(bddkit_list_steps());
+    let steps = steps.as_array().expect("array");
+    let negative: Vec<&str> = steps
+        .iter()
+        .filter(|s| s["negative"] == true)
+        .map(|s| s["pattern"].as_str().expect("pattern"))
+        .collect();
+    assert_eq!(
+        negative,
+        [r#"^the "(?P<element>[^"]+)" should not be on the screen$"#]
+    );
+    assert!(
+        steps
+            .iter()
+            .filter(|s| s["kind"] == "action")
+            .all(|s| s["negative"] != true)
+    );
+}
+
 /// Texts of every bddkit-browser step that shares a word with this plugin.
 /// Loaded together, a step matching both would stop the run as ambiguous.
 const BROWSER_STEPS: &[&str] = &[
