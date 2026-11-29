@@ -16,6 +16,8 @@ pub struct Step {
     pub pattern: &'static str,
     pub kind: &'static str,
     pub description: &'static str,
+    /// An assertion that passes on absence or on a mismatch.
+    pub negative: bool,
 }
 
 pub const STEPS: &[Step] = &[
@@ -23,58 +25,68 @@ pub const STEPS: &[Step] = &[
         pattern: r#"^I tap "(?P<element>[^"]+)"$"#,
         kind: "action",
         description: "waits for the element to appear, then taps it",
+        negative: false,
     },
     Step {
         pattern: r#"^I type "(?P<text>[^"]*)" into "(?P<element>[^"]+)"$"#,
         kind: "action",
         description: "waits for the element, then types the text into it",
+        negative: false,
     },
     Step {
         pattern: r#"^I clear the "(?P<element>[^"]+)" field$"#,
         kind: "action",
         description: "waits for the element, then empties it",
+        negative: false,
     },
     Step {
         pattern: r#"^I press the "(?P<key>[^"]+)" key$"#,
         kind: "action",
         description: "presses back, home or enter on the device",
+        negative: false,
     },
     Step {
         pattern: r#"^I read the "(?P<element>[^"]+)" text from the screen as "(?P<name>[^"]+)"$"#,
         kind: "action",
         description: "waits for the element, then saves its text into a variable",
+        negative: false,
     },
     Step {
         pattern: r"^I capture the screen$",
         kind: "action",
         description: "writes a PNG of the screen into the artifacts directory",
+        negative: false,
     },
     Step {
         pattern: r"^I dump the screen$",
         kind: "action",
         description: "writes a PNG and the UI tree (XML) into the artifacts directory: what every element is called",
+        negative: false,
     },
     Step {
         pattern: r#"^the "(?P<element>[^"]+)" should be on the screen$"#,
         kind: "assertion",
         description: "the element is found and displayed",
+        negative: false,
     },
     Step {
         pattern: r#"^the "(?P<element>[^"]+)" should not be on the screen$"#,
         kind: "assertion",
         description: "the element is not found, or found and not displayed",
+        negative: true,
     },
     Step {
         pattern: r#"^the "(?P<element>[^"]+)" text on the screen should be "(?P<text>[^"]*)"$"#,
         kind: "assertion",
         description: "the element's text equals this exactly",
+        negative: false,
     },
 ];
 
 pub fn steps_json() -> String {
     let steps: Vec<Value> = STEPS
         .iter()
-        .map(|s| json!({"pattern": s.pattern, "group": "app", "kind": s.kind, "description": s.description}))
+        .map(|s| json!({"pattern": s.pattern, "group": "app", "kind": s.kind, "description": s.description, "negative": s.negative}))
         .collect();
     Value::Array(steps).to_string()
 }
