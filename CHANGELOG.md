@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.4.2](https://github.com/bddkit/bddkit-appium/compare/v0.4.1...v0.4.2) - 2026-12-15
+
+### Fixed
+
+- *(deps)* update crates with RustSec advisories or yanked versions
+
+### Other
+
+- check dependencies with cargo deny
+
 ## [0.4.1](https://github.com/bddkit/bddkit-appium/compare/v0.4.0...v0.4.1) - 2026-11-29
 
 ### Added
