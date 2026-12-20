@@ -12,7 +12,7 @@ The library is written to `target/release/`.
 
 ## Installing
 
-Tested against `bddkit` 0.6.1 (the version `ci.yml` pins for the end-to-end jobs). Either `bddkit plugin install appium` (or `bddkit plugin install` with no name, for a config with `resources.app`), or point a plugin lock file at the built library. Where bddkit looks for lock files (layers, `plugins.local.yaml`) is in bddkit's `docs/plugin-authoring.md`, section 7.
+The plugin reports ABI 4, so it needs `bddkit` 0.5.0 or newer; a newer host loads it too, through the compatibility range in bddkit's `docs/plugin-authoring/abi/README.md`. The end-to-end jobs run against `bddkit` 0.6.1 (the `HOST_TAG` in `ci.yml`). Either `bddkit plugin install appium` (or `bddkit plugin install` with no name, for a config with `resources.app`), or point a plugin lock file at the built library. Where bddkit looks for lock files (layers, `plugins.local.yaml`) is in bddkit's `docs/plugin-authoring.md`, section 7.
 
 ```yaml
 # .bddkit/plugins.yaml
@@ -86,6 +86,7 @@ The file named by `locators` is a flat YAML mapping of an element name to a loca
 cart: ~cart
 search: "#search_input"
 promo: //android.widget.TextView[@text='Sale']
+result: "#result"
 ```
 
 ```yaml
@@ -94,6 +95,16 @@ equals: ~equalButton
 result: =Calculator results
 promo: //Text[@Name='Sale']
 ```
+
+`promo` and `result` are in both maps, so a scenario that uses only those names runs on either platform, and the instance picks the map:
+
+```gherkin
+Given I use "shop-android" app
+Then the "promo" should be on the screen
+And the "result" text on the screen should be "42"
+```
+
+With `I use "shop-windows" app` the same two steps resolve through the Windows map. A name present in one map only (`cart`, `search`, `equals`) ties its steps to that platform.
 
 - A `#` value **must be quoted** (`"#search_input"`): an unquoted `#` starts a YAML comment and the entry becomes empty.
 - An XPath locator must start with `//`.
@@ -137,6 +148,14 @@ Keys: `back`, `home` and `enter` on Android; only `enter` on Windows, where `bac
 One Appium session per feature file per instance, opened on the file's first app step and closed when the file ends; its scenarios share it. A second file that uses the same instance while the first still holds its session fails, naming `@serial(<name>)`: one device runs one thing at a time. Put the files that share a device in one `@serial(<name>)` chain.
 
 Between scenarios the app restarts inside the session. On Android with `reset: clear` that wipes the app's data; with `reset: relaunch` it only terminates and starts it again. On Windows the app is closed and launched again; a Windows session attached to an existing window (`app: Root` or `appium:appTopLevelWindow`) is neither restarted between scenarios nor closed at the end — its state carries over.
+
+## Failure classes
+
+The plugin never sends a `class` in a reply, so the host assigns the default for the status. Every failed step of an action (0–4) and every failure outside an assertion's look (an unknown element name, a key with no mapping, `<<null>>`, a refused connection or a WebDriver error) ends as class `plugin`. An assertion (7–9) that does not hold yet ends as class `assertion`, and it keeps that class when an armed `within` wait runs out. The class is in the JUnit `type` and the stream. A server that is down is `plugin`, not `transport`.
+
+## Masking
+
+Masking is the host's; the plugin reports no `secrets` of its own and none of the `resources.app` keys is secret by name. The host registers the value under any configuration key with `password`, `secret` or `token` as a word in its name, plugin groups included (bddkit's `docs/privacy.md`, rule 5), so a secret placed in `capabilities` under such a key is masked in the console, the reports and the stream. A value under any other key, and every step argument typed into a field, shows as written unless the scenario saves it in a variable whose name has the word `secret`. Keep credentials out of `app`, `remote_url` and `locators`.
 
 ## Evidence
 
